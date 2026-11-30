@@ -6,7 +6,9 @@
 // hang) is [exerciseId, sets, seconds, 'time'] (#964): three 40 s holds, not three reps. The key is what a plan's
 // schedule points at, so a weekday never depends on the position of a routine in the array.
 // Names stay canonical English — they become ordinary user routines, which are not translated.
+// The Simplified Chinese web build is the exception: it stores the Chinese title (zh-routine-names.js).
 import { uid } from './format.js'
+import { routineTitle } from './zh-routine-names.js'
 import { EXIDX } from './exercises.js'
 import { eqAvailable, ALL_EQUIPMENT } from './equipment.js'
 import { defaultConfig } from './history.js'
@@ -25,7 +27,7 @@ export function starterEntry([id, sets, amount, mode]) {
 }
 
 const build = routines =>
-  routines.map(([, name, emoji, list]) => ({ id: uid(), name, emoji, ex: list.map(starterEntry) }))
+  routines.map(([, name, emoji, list]) => ({ id: uid(), name: routineTitle(name), emoji, ex: list.map(starterEntry) }))
 
 // Fresh routine objects (new ids) — [push, pull, legs]. The demo build seeds a history on
 // top of exactly these three, so this entry point keeps its shape.

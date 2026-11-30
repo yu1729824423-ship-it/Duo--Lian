@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-og-lang="__OG_LANG__">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,8 +10,16 @@
   try {
     var s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}');
     var browserLang = (navigator.language || '').slice(0, 2).toLowerCase();
-    var l = s.lang || (browserLang === 'ar' || browserLang === 'fa' ? browserLang : 'en');
-    document.documentElement.lang = l;
+    // __OG_LANG__ is replaced at build time (the Chinese web edition). A leading underscore
+    // means this file was opened without that replacement, so there is no baked-in language.
+    var builtin = document.documentElement.getAttribute('data-og-lang') || '';
+    if (!builtin || builtin.charAt(0) === '_') builtin = '';
+    var rtl = browserLang === 'ar' || browserLang === 'fa' ? browserLang : '';
+    // A profile that picked a language keeps it. One that never did follows the build, then
+    // the stored value, then an RTL browser, then English. Mirrors lib/default-lang.js.
+    var l = s.langAuto === true ? (builtin || s.lang || 'en')
+      : (s.lang || builtin || rtl || 'en');
+    document.documentElement.lang = l === 'zh' ? 'zh-CN' : l;
     document.documentElement.dir = l === 'ar' || l === 'fa' ? 'rtl' : 'ltr';
   } catch (e) {}
   // Boot watchdog. A chunk this browser cannot parse (1.4.2's regex lookbehind on iOS 15.5 to

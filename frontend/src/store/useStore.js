@@ -7,6 +7,7 @@ import { registerCustom, healCustomEx } from '../lib/exercises.js'
 import { syncGymInventory } from '../lib/gym-inventory.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { rememberDefaultLang } from '../lib/default-lang.js'
+import { LOCAL_FIRST, builtinDefaultLang } from '../lib/web-edition.js'
 import { guestAllowed } from '../lib/guest.js'
 import { stateJson } from '../lib/state-json.js'
 import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '../lib/mobile.js'
@@ -2156,7 +2157,10 @@ export const useStore = create((set, get) => {
     async resetDemo() {
       const { buildDemoState } = await import('../lib/demoSeed.js')
       markOwed(false)
-      persist(Object.assign(clone(DEF), { accent: NEW_ACCENT }, buildDemoState()), false)
+      // The Chinese web edition's example profile is in Chinese. Other builds keep DEF's language.
+      const baked = builtinDefaultLang()
+      const edition = baked ? { lang: baked, langAuto: false } : {}
+      persist(Object.assign(clone(DEF), { accent: NEW_ACCENT }, buildDemoState(), edition), false)
       // The demo's photos and videos were only ever in this browser, and the reset takes them too.
       await mediaStore.clearAll().catch(() => {})
     },
@@ -2247,6 +2251,18 @@ export const useStore = create((set, get) => {
         get().setGuest(true)
         finishBoot()
         return
+      }
+      // Simplified Chinese static web (VITE_LOCAL_FIRST): a file host has no API, so the app
+      // opens on the local profile instead of a sign-in screen that cannot succeed. Data stays
+      // in localStorage. When a server does answer, the sign-in flow below is unchanged, so the
+      // same build can still sit in front of the optional self-hosted backend.
+      if (LOCAL_FIRST) {
+        const cfg = await get().loadConfig()
+        if (!cfg) {
+          get().setGuest(true)
+          finishBoot()
+          return
+        }
       }
       // Opened from a device-link QR code (#95): the code comes off the address at once — a reload,
       // a bookmark or a shared screenshot of the address bar must not carry it around — and waits

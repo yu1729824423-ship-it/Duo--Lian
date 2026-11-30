@@ -7,7 +7,8 @@
 // they are — including every existing profile whose `lang` is the old default.
 //
 // For a marked copy, the instance's DEFAULT_LANG (GET /api/config `default_lang`) comes first,
-// then the first of the browser's languages this app speaks, then English.
+// then a language baked into this build (the Simplified Chinese web edition), then the first of
+// the browser's languages this app speaks, then English.
 //
 // That answer is worked out where the language is used (effectiveLang) and never written back
 // into the state. It depends on the device — two phones of one profile can have browsers in two
@@ -15,6 +16,7 @@
 // device, pulled by the other, re-derived there and pushed back, round after round. `lang` is
 // only written when someone picks one in Settings, which also clears the mark.
 import { LANGS } from './i18n-core.js'
+import { builtinDefaultLang } from './web-edition.js'
 
 const KEYS = Object.keys(LANGS)
 
@@ -33,9 +35,10 @@ export function matchLocale(tag) {
 }
 
 /** The language a copy that never chose one should be in, or null for a copy that chose. */
-export function autoLang(S, config, navLangs = []) {
+export function autoLang(S, config, navLangs = [], builtin = builtinDefaultLang()) {
   if (!S || S.langAuto !== true) return null
   return matchLocale(config?.default_lang)
+    || matchLocale(builtin)
     || (navLangs || []).map(matchLocale).find(Boolean)
     || 'en'
 }
@@ -54,18 +57,19 @@ function cachedDefaultLang() {
 /**
  * The language to show this copy in, on this device: its own `lang`, or for a copy that never
  * picked one, what autoLang says. Before the config is in, the default this device last saw
- * stands in for it; with none seen yet the copy's stored language is used unchanged.
+ * stands in for it; with none seen yet a language baked into the build is used, and otherwise
+ * the copy's stored language is used unchanged.
  */
-export function effectiveLang(S, config, navLangs = browserLangs()) {
+export function effectiveLang(S, config, navLangs = browserLangs(), builtin = builtinDefaultLang()) {
   const own = (S && typeof S.lang === 'string' && S.lang) || 'en'
   if (!S || S.langAuto !== true) return own
   let cfg = config
   if (!cfg) {
     const seen = cachedDefaultLang()
-    if (seen === null) return own
+    if (seen === null) return matchLocale(builtin) || own
     cfg = { default_lang: seen }
   }
-  return autoLang(S, cfg, navLangs) || own
+  return autoLang(S, cfg, navLangs, builtin) || own
 }
 
 export function browserLangs() {
