@@ -209,7 +209,11 @@ variable. The [self-hosting guide](docs/SELF_HOSTING.md) covers every option in 
 
 同一套网页前端可以单独做成简体中文、默认公斤的静态网站。数据写在这台浏览器的 localStorage 里，不连服务器也能记训练、计划和体重。手机应用（iPhone、Apple Watch、Android）的代码和默认语言没有改。
 
-自托管后端仍然可用，只是可选：把下面打出来的 `frontend/dist` 放到原来的 nginx 后面，并且让 `/api` 继续转发到 API，登录和同步就还在。文件托管（GitHub Pages、任意静态空间）没有 `/api` 时，打开即进入本地模式。
+自托管后端仍然可用，只是可选：把下面打出来的 `frontend/dist` 放到原来的 nginx 后面，并且让 `/api` 继续转发到 API，登录和同步就还在。文件托管没有 `/api` 时，打开即进入本地模式。
+
+在线地址（GitHub Pages）：<https://yu1729824423-ship-it.github.io/openGym-jianshen/>
+
+推到 `main` 后，`.github/workflows/pages.yml` 会跑 `npm run build:web` 并发布 `frontend/dist`。站点挂在 `/openGym-jianshen/` 下，资源用相对路径，路由在地址的 `#` 后面。Pages 上的这一份不含动作动画（mp4）：完整目录大约 259 MB、一万多个文件，而 GitHub Pages 的站点上限是 1 GB，发布超过 10 分钟会被取消。静图还在；动画加载失败时界面回到静图。自己在电脑上执行 `npm run build:web` 仍然会带上动画。
 
 ```bash
 cd frontend

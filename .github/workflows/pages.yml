@@ -1,23 +1,19 @@
-# Publishes the browser-only demo to GitHub Pages: https://duartesantos8.github.io/openGym/
+# Publishes the Simplified Chinese web app to GitHub Pages.
 #
-# Dormant from 2026-08-19 to 2026-09-10 while the GitHub account was suspended; live again since.
-# The same build (same command, Vite's base is './') is also served from the project's own site at
-# https://opengym.ch/demo/, so the demo has two addresses with identical content.
+# Project site: https://yu1729824423-ship-it.github.io/openGym-jianshen/
+# Vite's base is './' and the router is a hash router, so the same files work under that
+# /openGym-jianshen/ prefix without a server rewrite.
 #
-# Pages serves static files only, so this build has no backend — VITE_DEMO=1 makes the app
-# boot straight into guest mode with a seeded example history (see frontend/src/lib/demo.js).
-# The exercise stills and animations (180 px) come from catalogue/media and are staged next to
-# the build by scripts/catalogue/stage-media.mjs, so the demo serves them from its own origin.
-name: Deploy demo to GitHub Pages
+# `npm run build:web` also copies the 180 px exercise stills and mp4 clips. The full folder is
+# about 259 MB and more than ten thousand files. A published Pages site may be at most 1 GB, and
+# a deployment that takes longer than 10 minutes is cancelled. The clips are the part that makes
+# that timeout likely, so this job removes them after the build. Stills stay. A missing clip
+# falls back to its still in the app. A local `npm run build:web` still includes the clips.
+name: Deploy Chinese web app to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'frontend/**'
-      - 'catalogue/**'
-      - 'scripts/catalogue/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -42,13 +38,17 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
-      - run: npm run build
+      - run: npm run build:web
         working-directory: frontend
-        env:
-          VITE_DEMO: '1'
-      # The 180 px stills and animations from catalogue/media, served next to the demo
-      - run: node scripts/catalogue/stage-media.mjs frontend/dist
+      # Pages: 1 GB site limit and a 10 minute deploy timeout. Drop the mp4 clips (~170 MB,
+      # 6554 files). Stills remain under exercise-media/still.
+      - name: Drop exercise animation clips
+        run: rm -rf frontend/dist/exercise-media/clip
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        with:
+          # Turns Pages on when this token is allowed to. GITHUB_TOKEN cannot; a Pages admin
+          # token can. If the site is already on the GitHub Actions source, this just reads it.
+          enablement: true
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: frontend/dist
