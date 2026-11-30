@@ -13,6 +13,8 @@ import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from '../compone
 import { openDeviceLinkRedeem } from '../components/Passkeys.jsx'
 import { openLostAccess } from '../components/LostAccess.jsx'
 import { oidcOn, oidcOnly, oidcLabel, startWebSignIn, oidcArrival, clearOidcArrival, oidcErrorText } from '../lib/oidc.js'
+import { cloudOn } from '../lib/supabase-client.js'
+import CloudLogin from '../components/CloudLogin.jsx'
 
 function RegisterSheet({ close }) {
   const { setUser, pushState, pullState, loadConfig } = useStore()
@@ -102,6 +104,9 @@ export default function Login() {
     <h1 style={{ margin: '0 0 10px', display: 'flex', justifyContent: 'center' }}><BrandLogo size={36} /></h1>
   </>
   const wrap = { display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '78vh', textAlign: 'center' }
+
+  // Hosted web build: email and password through Supabase. Passkeys stay on the self-hosted server.
+  if (cloudOn()) return <CloudLogin />
 
   // Demo build: no backend to sign in against — the only way in is the local guest profile.
   if (DEMO) return (
