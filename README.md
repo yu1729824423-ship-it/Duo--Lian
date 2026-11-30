@@ -205,6 +205,27 @@ variable. The [self-hosting guide](docs/SELF_HOSTING.md) covers every option in 
 
 </details>
 
+## 简体中文网页版
+
+同一套网页前端可以单独做成简体中文、默认公斤的静态网站。数据写在这台浏览器的 localStorage 里，不连服务器也能记训练、计划和体重。手机应用（iPhone、Apple Watch、Android）的代码和默认语言没有改。
+
+自托管后端仍然可用，只是可选：把下面打出来的 `frontend/dist` 放到原来的 nginx 后面，并且让 `/api` 继续转发到 API，登录和同步就还在。文件托管（GitHub Pages、任意静态空间）没有 `/api` 时，打开即进入本地模式。
+
+```bash
+cd frontend
+npm ci
+npm run dev:web      # 开发：http://localhost:5173 ，界面为简体中文
+npm run build:web    # 静态构建，并带上仓库里允许分发的 180 像素动作图
+npm run preview:web  # 预览构建结果
+```
+
+- 构建命令：`cd frontend && npm ci && npm run build:web`
+- 输出目录：`frontend/dist`（把整个目录上传到任意静态托管即可，地址使用 hash 路由，不需要服务端回退）
+- 默认语言：简体中文。动作名称和肌群用项目自带的中文数据，英文原名默认不显示。可以在「设置」里改语言，或打开英文对照。
+- 默认单位：公斤。
+- 已包含：周计划与训练日、组数/次数/重量记录、组间休息计时、历史、体重、训练过的肌群、动作库，以及从 Strong / Hevy / FitNotes 导入（CSV）。
+- 需要手机或服务器才有的部分不在这个静态版里：Apple Watch、Wear OS、小组件、实时活动、Health Connect / Apple Health、通行密钥登录与多设备同步、推送通知。有自托管后端时，登录和同步可以再打开。
+
 ## Phone app
 
 The same codebase builds the phone apps with Capacitor. Use them on their own (everything stays on

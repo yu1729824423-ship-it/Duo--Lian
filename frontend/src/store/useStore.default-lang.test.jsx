@@ -29,6 +29,15 @@ describe('instance default language', () => {
     expect(DEF.langAuto).toBeUndefined()
   })
 
+  it('a language baked into the build shows before the config, and the server still wins', () => {
+    useStore.setState({ S: freshState(), config: null })
+    expect(effectiveLang(useStore.getState().S, null, ['de-DE'], 'zh')).toBe('zh')
+    useStore.setState({ config: { default_lang: 'pt-BR' } })
+    expect(effectiveLang(useStore.getState().S, useStore.getState().config, ['de-DE'], 'zh')).toBe('pt-BR')
+    useStore.getState().update(s => { s.lang = 'en'; s.langAuto = false })
+    expect(effectiveLang(useStore.getState().S, useStore.getState().config, ['de-DE'], 'zh')).toBe('en')
+  })
+
   it('a fresh copy is shown in DEFAULT_LANG once the config is in, and its state is left alone', async () => {
     useStore.setState({ S: freshState() })
     expect(shown()).toBe('en')   // nothing to go on before the config

@@ -77,6 +77,28 @@ const swStamp = {
   }
 }
 
+// Simplified Chinese web edition: VITE_DEFAULT_LANG=zh rewrites the shell's language before
+// the bundle runs, and the manifest, so a static host does not flash English. Unset, the
+// placeholder is cleared and the page stays as it was.
+const zhWeb = {
+  name: 'opengym-zh-web',
+  transformIndexHtml(html) {
+    const lang = String(process.env.VITE_DEFAULT_LANG || '').trim().replace(/[^A-Za-z0-9-]/g, '')
+    const htmlLang = lang === 'zh' ? 'zh-CN' : (lang || 'en')
+    return html
+      .replace('<html lang="en" data-og-lang="__OG_LANG__">', `<html lang="${htmlLang}" data-og-lang="${lang}">`)
+  },
+  closeBundle() {
+    if (String(process.env.VITE_DEFAULT_LANG || '').trim() !== 'zh') return
+    const file = join(outDir, 'manifest.json')
+    if (!existsSync(file)) return
+    const manifest = JSON.parse(readFileSync(file, 'utf8'))
+    manifest.lang = 'zh-CN'
+    manifest.description = '个人健身与体重记录。计划、训练、历史和体重都保存在这台浏览器里。'
+    writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n')
+  }
+}
+
 // The phone flavour says so in its index.html. A web build that ran into the same dist/ between
 // the mobile build and `cap sync` (two builds in one worktree) shipped the web shell inside an
 // APK: no Android-only settings, a service worker, the passkey login. scripts/check-mobile-bundle.mjs
@@ -107,7 +129,7 @@ export default defineConfig({
   // __SEASON_CLOCK__: the seasonal QA date hook (src/lib/season-clock.js), only in a build made
   // with VITE_SEASON_CLOCK=1 for screenshots. false everywhere else, so the hook is compiled out.
   define: { __APP_VERSION__: JSON.stringify(appVersion), __SEASON_CLOCK__: JSON.stringify(process.env.VITE_SEASON_CLOCK === '1') },
-  plugins: [react(), umami, flavor, swStamp, catalogueMedia],
+  plugins: [react(), umami, zhWeb, flavor, swStamp, catalogueMedia],
   base: './',
   server: {
     // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/coach/core

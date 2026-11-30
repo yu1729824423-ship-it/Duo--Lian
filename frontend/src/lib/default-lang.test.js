@@ -43,4 +43,12 @@ describe('autoLang', () => {
     expect(autoLang(fresh, {}, ['nl-NL'])).toBe('en')
     expect(autoLang(fresh, { default_lang: 'xx' }, ['fr-FR'])).toBe('fr')
   })
+  it('puts a language baked into the build after the server and before the browser', () => {
+    expect(autoLang(fresh, { default_lang: 'pt-BR' }, ['de-DE'], 'zh')).toBe('pt-BR')
+    expect(autoLang(fresh, {}, ['de-DE'], 'zh')).toBe('zh')
+    expect(autoLang(fresh, {}, ['zh-TW'], 'zh')).toBe('zh')
+    expect(autoLang(fresh, { default_lang: 'xx' }, ['nl-NL'], 'zh-CN')).toBe('zh')
+    expect(autoLang(fresh, {}, ['nl-NL'], 'xx')).toBe('en')
+    expect(autoLang({ lang: 'en' }, {}, ['de-DE'], 'zh')).toBe(null)
+  })
 })
