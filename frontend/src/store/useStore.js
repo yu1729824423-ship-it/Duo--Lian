@@ -763,6 +763,13 @@ export const useStore = create((set, get) => {
     // server — goes to the file at once. Until it does, the file holds the copy it replaced,
     // which looks newer, and a start in between would take that one back (restoreFromMirror).
     if (MOBILE) nativePersist(!stamp || workoutMoved)
+    if (push && get().cloudUser) {
+      // Hosted account: the Node push must not run. The save waits until boot has decided
+      // whether this browser's copy or the account's copy is the one to keep.
+      if (!get().ready) { pushPending = true; return }
+      import('../lib/cloud-account.jsx').then(m => m.scheduleCloudSave()).catch(() => {})
+      return
+    }
     if (push && get().user) {
       // Before boot has pulled, the copy in hand may be older than the server's: a push now
       // would carry it with a stale (or no) baseRev. It waits for finishBoot.
@@ -774,6 +781,9 @@ export const useStore = create((set, get) => {
   // Boot's last step: from here on changes push, and one made during boot goes now.
   const finishBoot = (extra = {}) => {
     set({ ready: true, ...extra })
+    if (pushPending && get().cloudUser) {
+      import('../lib/cloud-account.jsx').then(m => m.scheduleCloudSave()).catch(() => {})
+    }
     if (pushPending && get().user) {
       clearTimeout(pushTm)
       pushTm = setTimeout(() => get().pushState(), 1500)
@@ -1507,6 +1517,7 @@ export const useStore = create((set, get) => {
   return {
     S: S0,
     user: user0,
+    cloudUser: null,
     ready: false,
     // The connection as the screens show it — see statusOf above for every field.
     sync: sync0,
@@ -2154,6 +2165,13 @@ export const useStore = create((set, get) => {
 
     // Demo build only: drop the seeded example profile back in (Settings → "Reset demo data").
     // Dynamic import so the generator never ships in a self-hosted bundle.
+    // The hosted account replaced this browser's copy (cloud wins, or a conflict resolved that way).
+    adoptCloudCopy(data) {
+      const incoming = data && typeof data === 'object' ? data : {}
+      const S = sanitizeAccent(Object.assign(clone(DEF), incoming))
+      persist(S, false, false)
+    },
+
     async resetDemo() {
       const { buildDemoState } = await import('../lib/demoSeed.js')
       markOwed(false)
@@ -2257,6 +2275,12 @@ export const useStore = create((set, get) => {
       // in localStorage. When a server does answer, the sign-in flow below is unchanged, so the
       // same build can still sit in front of the optional self-hosted backend.
       if (LOCAL_FIRST) {
+        const cloud = await import('../lib/cloud-account.jsx')
+        if (cloud.cloudOn()) {
+          await cloud.bootCloud()
+          finishBoot()
+          return
+        }
         const cfg = await get().loadConfig()
         if (!cfg) {
           get().setGuest(true)
