@@ -4,7 +4,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="assets/readme/hero-light.png">
-  <img src="assets/readme/hero-dark.png" alt="openGym: the gym tracker you host yourself" width="100%">
+  <img src="assets/readme/hero-dark.png" alt="duolian: the gym tracker you host yourself" width="100%">
 </picture>
 </p>
 
@@ -29,10 +29,10 @@
 
 </div>
 
-## Why openGym
+## Why duolian
 
 Most workout apps keep your data on their servers, push you towards a subscription, or vanish
-when the company does. openGym runs on your own box, keeps your data in a folder you control, and
+when the company does. duolian runs on your own box, keeps your data in a folder you control, and
 is yours to fork. It still behaves like a modern app: installable on the home screen, passkey
 sign-in, works offline, syncs between your phone and your laptop.
 
@@ -213,7 +213,7 @@ variable. The [self-hosting guide](docs/SELF_HOSTING.md) covers every option in 
 
 在线地址（GitHub Pages）：<https://yu1729824423-ship-it.github.io/openGym-jianshen/>
 
-托管网页版可以用邮箱和密码登录，训练、计划和体重通过 Supabase 免费项目同步。不登录时仍只存在这台浏览器里。仓库所有者需要在 Supabase 的 Authentication → URL Configuration 里把 Site URL 设为 `https://opengym-jianshen.vercel.app`，并把这个地址加进 Redirect URLs，确认邮件才会回到站点。
+托管网页版可以用邮箱和密码登录，训练、计划和体重通过 Supabase 免费项目同步。不登录时仍只存在这台浏览器里。仓库所有者需要在 Supabase 的 Authentication → URL Configuration 里把 Site URL 设为 `https://duolian.vercel.app`，并把这个地址加进 Redirect URLs，确认邮件才会回到站点。
 
 推到 `main` 后，`.github/workflows/pages.yml` 会跑 `npm run build:web` 并发布 `frontend/dist`。站点挂在 `/openGym-jianshen/` 下，资源用相对路径，路由在地址的 `#` 后面。Pages 上的这一份不含动作动画（mp4）：完整目录大约 259 MB、一万多个文件，而 GitHub Pages 的站点上限是 1 GB，发布超过 10 分钟会被取消。静图还在；动画加载失败时界面回到静图。自己在电脑上执行 `npm run build:web` 仍然会带上动画。
 

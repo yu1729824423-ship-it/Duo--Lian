@@ -3,8 +3,8 @@ import { adoptChoice, authErrorKey, authReturnUrl, cloudStatusKey, expectedVersi
 
 describe('auth return url', () => {
   it('keeps the site prefix and puts the route in the hash', () => {
-    const loc = { origin: 'https://opengym-jianshen.vercel.app', pathname: '/' }
-    expect(authReturnUrl(loc, '#/home')).toBe('https://opengym-jianshen.vercel.app/#/home')
+    const loc = { origin: 'https://duolian.vercel.app', pathname: '/' }
+    expect(authReturnUrl(loc, '#/home')).toBe('https://duolian.vercel.app/#/home')
     expect(authReturnUrl({ origin: 'https://example.github.io', pathname: '/openGym-jianshen/' })).toBe('https://example.github.io/openGym-jianshen/#/home')
     expect(authReturnUrl({ origin: 'https://example.github.io', pathname: '/openGym-jianshen/index.html' }, '/settings')).toBe('https://example.github.io/openGym-jianshen/#/settings')
   })

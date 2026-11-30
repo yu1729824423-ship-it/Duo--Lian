@@ -15,7 +15,7 @@ vi.mock('../lib/cloud-account.jsx', () => ({
   cloudSyncStatus: () => 'idle',
   subscribeCloudSync: () => () => {},
 }))
-vi.mock('../lib/supabase-client.js', () => ({ cloudOn: () => true, emailRedirect: () => 'https://opengym-jianshen.vercel.app/#/home' }))
+vi.mock('../lib/supabase-client.js', () => ({ cloudOn: () => true, emailRedirect: () => 'https://duolian.vercel.app/#/home' }))
 
 import CloudLogin from './CloudLogin.jsx'
 

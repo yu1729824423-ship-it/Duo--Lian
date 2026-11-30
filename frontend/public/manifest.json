@@ -1,7 +1,7 @@
 {
-  "name": "openGym",
-  "short_name": "openGym",
-  "description": "Personal gym & body weight tracker",
+  "name": "duolian",
+  "short_name": "duolian",
+  "description": "duolian. Personal gym and body weight tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
